@@ -74,7 +74,14 @@ end)
 
 RegisterServerEvent('qb-communityservice:server:sendToCommunityService')
 AddEventHandler('qb-communityservice:server:sendToCommunityService', function(target, actions_count)
+    local src = source
+    local Player = QBCore.Functions.GetPlayer(src)
+    if not Player or Player.PlayerData.job.name ~= "police" then return end
+    actions_count = tonumber(actions_count)
+    if not actions_count or actions_count ~= actions_count or actions_count <= 0 then return end
+    actions_count = math.floor(actions_count)
     local Ply = QBCore.Functions.GetPlayer(target)
+    if not Ply then return end
     local citizenid = Ply.PlayerData.citizenid
     
     MySQL.Async.insert('INSERT INTO communityservice (citizenid, actions_remaining) VALUES (?, ?) ON DUPLICATE KEY UPDATE actions_remaining = ?', {citizenid, actions_count})
